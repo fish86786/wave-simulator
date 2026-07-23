@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>双正弦波干涉模拟器</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            margin: 0;
+        }
+        h1 {
+            margin-top: 0;
+            color: #2c3e50;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            max-width: 900px;
+            width: 100%;
+        }
+        canvas {
+            background-color: #1e1e1e;
+            border-radius: 8px;
+            width: 100%;
+            height: 400px;
+            display: block;
+            margin-bottom: 20px;
+        }
+        .controls-wrapper {
+            display: flex;
+            gap: 20px;
+        }
+        .control-panel {
+            flex: 1;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+        }
+        .panel-1 { background-color: rgba(52, 152, 219, 0.05); border-left: 4px solid #3498db; }
+        .panel-2 { background-color: rgba(46, 204, 113, 0.05); border-left: 4px solid #2ecc71; }
+        
+        h3 {
+            margin-top: 0;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+        .panel-1 h3 { color: #2980b9; }
+        .panel-2 h3 { color: #27ae60; }
+
+        .control-group {
+            margin-bottom: 12px;
+            display: flex;
+            flex-direction: column;
+        }
+        .control-group label {
+            font-size: 0.9em;
+            margin-bottom: 5px;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        input[type="range"] {
+            width: 100%;
+            cursor: pointer;
+        }
+        input[type="number"] {
+            width: 65px;
+            padding: 4px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            text-align: center;
+            font-family: inherit;
+        }
+        .input-wrap {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        .legend span {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .color-box {
+            width: 20px;
+            height: 4px;
+            display: inline-block;
+        }
+        .stress-text {
+            color: #e74c3c;
+            font-size: 1.2em;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>双正弦波干涉模拟器</h1>
+        
+        <div class="legend">
+            <span><div class="color-box" style="background:#3498db; height:2px; border-top:2px dashed #1e1e1e;"></div> 波源 1</span>
+            <span><div class="color-box" style="background:#2ecc71; height:2px; border-top:2px dashed #1e1e1e;"></div> 波源 2</span>
+            <span class="stress-text"><div class="color-box" style="background:#e74c3c;"></div> 叠加波</span>
+        </div>
+
+        <!-- 画布 -->
+        <canvas id="waveCanvas" width="800" height="400"></canvas>
+
+        <!-- 控制面板 -->
+        <div class="controls-wrapper">
+            <!-- 波源 1 控制 -->
+            <div class="control-panel panel-1">
+                <h3>波源 1</h3>
+                <div class="control-group">
+                    <label>
+                        <span>振幅 (Amplitude):</span>
+                        <div class="input-wrap"><input type="number" id="val-a1" min="0" max="150" value="50" step="1"></div>
+                    </label>
+                    <input type="range" id="a1" min="0" max="150" value="50" step="1">
+                </div>
+                <div class="control-group">
+                    <label>
+                        <span>频率 (Frequency):</span>
+                        <div class="input-wrap"><input type="number" id="val-f1" min="0.5" max="10" value="2.0" step="0.1"></div>
+                    </label>
+                    <input type="range" id="f1" min="0.5" max="10" value="2" step="0.1">
+                </div>
+                <div class="control-group">
+                    <label>
+                        <span>初相位 (Phase):</span>
+                        <div class="input-wrap"><input type="number" id="val-p1" min="0" max="2" value="0.00" step="0.01"> &pi; rad</div>
+                    </label>
+                    <input type="range" id="p1" min="0" max="2" value="0" step="0.01">
+                </div>
+            </div>
+
+            <!-- 波源 2 控制 -->
+            <div class="control-panel panel-2">
+                <h3>波源 2</h3>
+                <div class="control-group">
+                    <label>
+                        <span>振幅 (Amplitude):</span>
+                        <div class="input-wrap"><input type="number" id="val-a2" min="0" max="150" value="50" step="1"></div>
+                    </label>
+                    <input type="range" id="a2" min="0" max="150" value="50" step="1">
+                </div>
+                <div class="control-group">
+                    <label>
+                        <span>频率 (Frequency):</span>
+                        <div class="input-wrap"><input type="number" id="val-f2" min="0.5" max="10" value="2.0" step="0.1"></div>
+                    </label>
+                    <input type="range" id="f2" min="0.5" max="10" value="2" step="0.1">
+                </div>
+                <div class="control-group">
+                    <label>
+                        <span>初相位 (Phase):</span>
+                        <div class="input-wrap"><input type="number" id="val-p2" min="0" max="2" value="1.00" step="0.01"> &pi; rad</div>
+                    </label>
+                    <!-- 波源2默认相位差π (即数值1) -->
+                    <input type="range" id="p2" min="0" max="2" value="1" step="0.01">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('waveCanvas');
+        const ctx = canvas.getContext('2d');
+        let time = 0;
+
+        // 参数 ID 列表
+        const paramIds = ['a1', 'f1', 'p1', 'a2', 'f2', 'p2'];
+        const params = {};
+
+        // 绑定滑块与输入框的同步事件
+        paramIds.forEach(id => {
+            const slider = document.getElementById(id);
+            const numInput = document.getElementById('val-' + id);
+            
+            // 拖动滑块时更新输入框
+            slider.addEventListener('input', (e) => {
+                numInput.value = e.target.value;
+            });
+            
+            // 在输入框手动输入时更新滑块
+            numInput.addEventListener('input', (e) => {
+                slider.value = e.target.value;
+            });
+            
+            params[id] = { slider, numInput };
+        });
+
+        // 辅助函数：获取当前参数的数值（无论用户是通过滑块还是输入框设置的，直接取输入框的值）
+        function getVal(id) {
+            let val = parseFloat(params[id].numInput.value);
+            return isNaN(val) ? 0 : val;
+        }
+
+        // 绘制单条波形
+        function drawWave(amplitude, frequency, phase, color, lineWidth, isDashed) {
+            ctx.beginPath();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = lineWidth;
+            if (isDashed) {
+                ctx.setLineDash([5, 5]);
+            } else {
+                ctx.setLineDash([]);
+            }
+
+            for (let x = 0; x <= canvas.width; x++) {
+                const y = amplitude * Math.sin(2 * Math.PI * frequency * (x / canvas.width) - time + phase);
+                const canvasY = canvas.height / 2 - y;
+
+                if (x === 0) {
+                    ctx.moveTo(x, canvasY);
+                } else {
+                    ctx.lineTo(x, canvasY);
+                }
+            }
+            ctx.stroke();
+        }
+
+        // 绘制叠加波 (突出显示)
+        function drawAddedWave(a1, f1, p1, a2, f2, p2) {
+            ctx.beginPath();
+            ctx.strokeStyle = '#e74c3c'; // 红色
+            ctx.lineWidth = 4;           // 粗线条
+            ctx.setLineDash([]);         
+            ctx.shadowColor = 'rgba(231, 76, 60, 0.6)';
+            ctx.shadowBlur = 8;
+
+            for (let x = 0; x <= canvas.width; x++) {
+                const y1 = a1 * Math.sin(2 * Math.PI * f1 * (x / canvas.width) - time + p1);
+                const y2 = a2 * Math.sin(2 * Math.PI * f2 * (x / canvas.width) - time + p2);
+                const yTotal = y1 + y2;
+                
+                const canvasY = canvas.height / 2 - yTotal;
+
+                if (x === 0) {
+                    ctx.moveTo(x, canvasY);
+                } else {
+                    ctx.lineTo(x, canvasY);
+                }
+            }
+            ctx.stroke();
+            
+            // 重置发光效果，以免影响下一帧
+            ctx.shadowColor = 'transparent';
+            ctx.shadowBlur = 0;
+        }
+
+        // 主动画渲染循环
+        function render() {
+            // 清空画布
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // 绘制中心虚线参考轴
+            ctx.beginPath();
+            ctx.strokeStyle = '#444';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([2, 4]);
+            ctx.moveTo(0, canvas.height / 2);
+            ctx.lineTo(canvas.width, canvas.height / 2);
+            ctx.stroke();
+
+            // 实时获取数值
+            const a1 = getVal('a1');
+            const f1 = getVal('f1');
+            // 注意：初相位的输入值为 π 的系数，因此实际相位需乘以 Math.PI
+            const p1 = getVal('p1') * Math.PI; 
+            
+            const a2 = getVal('a2');
+            const f2 = getVal('f2');
+            const p2 = getVal('p2') * Math.PI;
+
+            // 1. 绘制波源 1 (蓝色半透明虚线)
+            drawWave(a1, f1, p1, 'rgba(52, 152, 219, 0.6)', 2, true);
+            
+            // 2. 绘制波源 2 (绿色半透明虚线)
+            drawWave(a2, f2, p2, 'rgba(46, 204, 113, 0.6)', 2, true);
+            
+            // 3. 绘制叠加波 (红色粗实线)
+            drawAddedWave(a1, f1, p1, a2, f2, p2);
+
+            // 时间递增产生向右传播的动画效果
+            time += 0.04;
+
+            // 请求下一帧
+            requestAnimationFrame(render);
+        }
+
+        // 启动动画
+        render();
+    </script>
+</body>
+</html>
